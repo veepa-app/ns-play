@@ -170,14 +170,27 @@ class GoogleLoginTests(BaseTests):
     def test_missing_or_wrong_browser_cookie_does_not_consume_state(self):
         state, nonce = self.begin()
         second = TestClient(self.app)
-        r = second.get("/auth/google/callback", params={"state": state, "code": "code"})
-        self.assertEqual(r.status_code, 400)
+        missing = second.get("/auth/google/callback", params={"state": state, "code": "code"})
+        self.assertEqual(missing.status_code, 400)
+        wrong = TestClient(self.app)
+        wrong.cookies.set(OAUTH_COOKIE_NAME, "x" * 43)
+        rejected = wrong.get("/auth/google/callback", params={"state": state, "code": "code"})
+        self.assertEqual(rejected.status_code, 400)
         # Original browser can still complete the transaction.
         with patch("app.requests.post") as post:
             verifier = self.token_exchange(post, nonce)
             with verifier:
                 good = self.client.get("/auth/google/callback", params={"state": state, "code": "code"}, follow_redirects=False)
         self.assertEqual(good.status_code, 303)
+
+    def test_expired_state_is_rejected(self):
+        state, _ = self.begin()
+        with self.app.state.factory.begin() as db:
+            db.execute(text("UPDATE google_oauth_states SET expires_at = :expired"),
+                       {"expired": datetime.now(timezone.utc) - timedelta(minutes=1)})
+        response = self.client.get("/auth/google/callback", params={"state": state, "code": "code"})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.client.get("/api/me").status_code, 401)
 
     def test_tampered_state_does_not_consume_valid_state(self):
         state, nonce = self.begin()
