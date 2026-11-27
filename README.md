@@ -1,6 +1,6 @@
 # NS Play — secure account and zero-balance foundation
 
-This app is a small same-origin FastAPI/PostgreSQL application: create an account, sign in/out, and read a server-computed points balance and append-only ledger. Each new account has no ledger credits, therefore starts at **0 PTS**. There is deliberately no endpoint to create a credit, start an offer, or withdraw. Game offers and paid surveys are separate product categories, both unavailable until real providers have been approved, securely configured, and their signed/verified postbacks tested.
+This app is a small same-origin FastAPI/PostgreSQL application: create an account, sign in/out, and read a server-computed points balance and a ledger with no public mutation endpoint. Each new account has no ledger credits, therefore starts at **0 PTS**. There is deliberately no endpoint to create a credit, start an offer, or withdraw. Game offers and paid surveys are separate product categories, both unavailable until real providers have been approved, securely configured, and their signed/verified postbacks tested.
 
 ## Deploy requirements
 
