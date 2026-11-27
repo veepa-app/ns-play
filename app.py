@@ -177,6 +177,7 @@ def create_app(database_url: str | None = None, session_secret: str | None = Non
             with factory.begin() as db:
                 db.add(user)
                 db.flush()
+                db.add(LedgerEntry(user_id=user.id, amount_points=0, reason="Saldo inicial", reference=f"signup:{user.id}", created_at=now()))
         except Exception:
             # Generic response avoids disclosing which addresses already have an account.
             raise HTTPException(409, "Não foi possível criar a conta com esses dados")
