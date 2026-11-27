@@ -41,11 +41,11 @@ class AccountTests(BaseTests):
     def setUp(self):
         self.make_app()
 
-    def test_signup_password_login_logout_and_rewards_disabled(self): manifest_response = self.client.get("/manifest.webmanifest"); self.assertEqual(manifest_response.status_code, 200); self.assertIn("application/manifest+json", manifest_response.headers["content-type"]); manifest = manifest_response.json(); self.assertEqual(manifest["start_url"], "/"); self.assertEqual(manifest["scope"], "/"); icon = self.client.get("/icons/icon.svg"); self.assertEqual(icon.status_code, 200); self.assertIn("image/svg+xml", icon.headers["content-type"]); self.assertTrue(icon.text.lstrip().startswith("<svg")); worker = self.client.get("/sw.js"); self.assertEqual(worker.status_code, 200); self.assertIn("javascript", worker.headers["content-type"]); self.assertIn("Service-Worker-Allowed", worker.headers); self.assertIn("no-cache", worker.headers["cache-control"]); self.assertIn('const SHELL = ["/", "/manifest.webmanifest", "/icons/icon.svg"]', worker.text); self.assertIn("url.pathname", worker.text); self.assertNotIn("/api/me", worker.text)
+    def test_signup_password_login_logout_and_rewards_disabled(self):
         r = self.client.post("/api/register", headers={"Origin": self.origin},
                              json={"email": "Wayne@example.com", "password": "a-long-safe-password"})
         self.assertEqual(r.status_code, 200, r.text)
-        self.assertEqual(r.json()["balance_points"], 0)
+        self.assertEqual(r.json()["balance_points"], 0); manifest_response = self.client.get("/manifest.webmanifest"); self.assertEqual(manifest_response.status_code, 200); self.assertIn("application/manifest+json", manifest_response.headers["content-type"]); manifest = manifest_response.json(); self.assertEqual(manifest["start_url"], "/"); self.assertEqual(manifest["scope"], "/"); icon = self.client.get("/icons/icon.svg"); self.assertEqual(icon.status_code, 200); self.assertIn("image/svg+xml", icon.headers["content-type"]); self.assertTrue(icon.text.lstrip().startswith("<svg")); worker = self.client.get("/sw.js"); self.assertEqual(worker.status_code, 200); self.assertIn("javascript", worker.headers["content-type"]); self.assertIn("Service-Worker-Allowed", worker.headers); self.assertIn("no-cache", worker.headers["cache-control"]); self.assertIn('const SHELL = ["/", "/manifest.webmanifest", "/icons/icon.svg"]', worker.text); self.assertIn("url.pathname", worker.text); self.assertNotIn("/api/me", worker.text)
         self.assertTrue(r.headers["set-cookie"].startswith(COOKIE_NAME + "="))
         self.assertNotIn("a-long-safe-password", str(self.client.cookies))
         me = self.client.get("/api/me")
