@@ -363,7 +363,7 @@ def create_app(database_url: str | None = None, session_secret: str | None = Non
             items = db.scalars(select(LedgerEntry).where(LedgerEntry.user_id == user.id).order_by(LedgerEntry.created_at.desc()).limit(50)).all()
         return {"id": user.id, "email": user.email, "balance_points": balance, "currency": "PTS", "ledger": [{"points": x.amount_points, "reason": x.reason, "created_at": x.created_at.isoformat()} for x in items], "withdrawals_enabled": False, "offers_enabled": False, "surveys_enabled": False}
 
-    return app
+    app.add_api_route("/manifest.webmanifest", lambda: FileResponse(ROOT / "manifest.webmanifest", media_type="application/manifest+json", headers={"Cache-Control": "public, max-age=3600"}), methods=["GET"], include_in_schema=False); app.add_api_route("/icons/icon.svg", lambda: FileResponse(ROOT / "icons" / "icon.svg", media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"}), methods=["GET"], include_in_schema=False); app.add_api_route("/sw.js", lambda: FileResponse(ROOT / "sw.js", media_type="application/javascript", headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"}), methods=["GET"], include_in_schema=False); return app
 
 app = None
 if os.getenv("DATABASE_URL") and os.getenv("SESSION_SECRET"):
